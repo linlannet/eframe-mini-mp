@@ -1,0 +1,105 @@
+<wxs module="numHandler">
+var handle = function(num) {
+  return +parseFloat(num.toPrecision(12));
+};
+
+module.exports.handle = handle;
+</wxs>
+<wxs src="../../wxs/index.wxs" module="fmt" />
+<view class="chart">
+  <view class="selector-view">
+    <view class="month-selector">
+      <picker
+        class="picker"
+        mode="date"
+        value="{{year}}"
+        fields="year"
+        bindchange="bindYearChange"
+      >
+        <view class="pick-year" style="white-space: nowrap;">{{year}}年 ▾</view>
+      </picker>
+      <view class="hide-scroll" wx:if="{{fixScroll}}">
+        <scroll-view
+          scroll-into-view="active{{activeMonth + 1}}"
+          scroll-x="{{true}}"
+          enable-flex="{{true}}"
+          class="months"
+          scroll-with-animation="{{true}}"
+        >
+          <view
+            class="month {{activeMonth === (item - 1) ? 'active-month' : ''}}"
+            wx:for="{{months.month}}"
+            wx:key="item"
+            bindtap="selectMonth"
+            data-month="{{item}}"
+            id="active{{item}}"
+          >{{item}}月</view> 
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+  <view class="pie">
+    <view class="summary">
+      <view class="summary-item {{activeTab === 'pay' ? 'pay' : ''}}" bindtap="changeTab" data-tab="pay">
+        月支出
+        <view>{{fmt.fmtNum(numHandler.handle(pieChartData.flowOut.allSum || 0))}}</view>
+      </view>
+      <view class="summary-item {{activeTab === 'income' ? 'income' : ''}}" bindtap="changeTab" data-tab="income">
+        月收入
+        <view>{{fmt.fmtNum(numHandler.handle(pieChartData.flowIn.allSum || 0))}}</view>
+      </view>
+    </view>
+    <slot></slot>
+    <view class="empty-chart" wx:if="{{!pieChartData || pieChartData[activeTab === 'pay' ? 'flowOut' : 'flowIn'].dataList.length === 0}}">
+        没有账单数据( ´･･)ﾉ(._.`)
+    </view>
+    <view class="select-filter">
+      <view
+        class="select-parent type primary"
+        bindtap="onShowDialog"
+        data-type="parent"
+        wx:if="{{pieChartData}}"
+      >
+        <image src="../../../images/right-chevron.png" class="chevron"></image>
+        {{pickCategoryId ? '已选：' : '选择分类'}}{{$.mapCategoryName[pickCategoryId]}}{{pickCategoryId ? (" "+  total +" 笔") : ''}}
+      </view>
+      <view class="chart-sum" wx:if="{{pieChartData}}">
+        月余：<text
+          class="chart-sum-text"
+          style="color: {{(pieChartData.flowIn.allSum - pieChartData.flowOut.allSum) >= 0 ? '#4fd69c' : '#f75676'}}"
+        >{{(pieChartData.flowIn.allSum - pieChartData.flowOut.allSum) >= 0 ? '+' : ''}}{{fmt.fmtNum(numHandler.handle(pieChartData.flowIn.allSum - pieChartData.flowOut.allSum))}}</text>
+      </view>
+    </view>
+  </view>
+  <bill-list
+    loading="{{loadingBills}}"
+    billList="{{billList}}"
+    bind:reFetchBillList="reFetchBillList"
+    showLoading="{{true}}"
+    fixHeight="{{440}}"
+  ></bill-list>
+</view>
+<!-- 父类选择弹窗 -->
+<dialog visible="{{showParentDialog}}" bind:closeDialog="closeDialog">
+  <view slot="content">
+    <view class="pop-indicator"></view>
+    <view class="d-header">
+      查看该分类下的账单
+      <view class="dialog-tip">饼图比例小无法点击可在此选择查看</view>
+    </view>
+    <scroll-view class="dialog-bills" scroll-y="true">
+      <view
+        wx:for="{{categoryList}}"
+        wx:key="categoryId"
+        class="list-item-btn"
+        bindtap="closeDialog"
+        style="{{index === categoryList.length - 1 ? 'border-bottom: none;position: relative;' : 'position: relative;'}}"
+        bindtap="selectParentCategory"
+        data-category="{{item}}"
+        data-index="{{index}}"
+      >
+        <text class="category-list-style" style="background: {{pickCategoryId === item.categoryId ? 'rgb(255, 248, 198);' : ''}}">{{item.categoryName}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</dialog>

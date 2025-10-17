@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/tab/tab",
+    "pages/target/target",
+    "pages/morechart/morechart",
+    "pages/setting/setting",
+    "pages/group/group",
+    "pages/group-bill-set/group-bill-set",
+    "pages/target-set/target-set",
+    "pages/category/category",
+    "pages/search/search",
+    "pages/onboarding/onboarding"
+  ],
+  "window": {
+    "backgroundColor": "#F6F6F6",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#F6F6F6",
+    "navigationBarTitleText": "单单记账",
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "sitemapLocation": "sitemap.json",
+  "navigateToMiniProgramAppIdList": ["wx083a90f5ac602053", "wxf3515fa60b618cd5"]
+}
